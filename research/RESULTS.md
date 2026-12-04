@@ -15,7 +15,7 @@ This section tests those claims against the whole Phishing Pot collection. It al
 | Benign (historical) | SpamAssassin public corpus via the [stdlib-js/datasets-spam-assassin](https://github.com/stdlib-js/datasets-spam-assassin) mirror: easy_ham 1+2, hard_ham | 4,150 messages | 2002-era mail, many mailing lists. **No Authentication-Results headers** |
 | Benign (modern) | The analyst's own Gmail inbox, Google Takeout export (Dec 2026), Spam/Trash excluded | 2,285 messages | Full Gmail authentication headers. **Only aggregate counts are published** ([baseline_modern_inbox.json](baseline_modern_inbox.json)) |
 
-**Reproduce:** `tools/corpus_scan.py` (features), `tools/sigma_eval.py` (Sigma), `tools/yara_scan.py` (YARA). Per-message outputs are in this folder (`phish_features.csv`, `ham_features.csv`, `per_message_rule_hits.csv`, `yara_phish.csv`).
+**Reproduce:** `tools/corpus_scan.py` (features), then `tools/evaluate_rules.py`, which rebuilds `per_message_rule_hits.csv`, `rule_eval.csv` and `coverage.csv` from the current rules. Per-message outputs are in this folder (`phish_features.csv`, `ham_features.csv`, `per_message_rule_hits.csv`, `yara_phish.csv`).
 
 ---
 

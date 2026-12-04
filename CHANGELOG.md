@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.3 — 4 Dec 2026
+- MIT `LICENSE` (third-party sample and corpus data excluded); the YARA header now says MIT instead of DRL 1.1.
+- `tools/evaluate_rules.py` rebuilds `per_message_rule_hits.csv`, `rule_eval.csv` and `coverage.csv` from the current rules. The previous CSVs predated the tenant-rule fix and still showed 2,611 hits for it (now 26), and the old style-junk count.
+- Screenshots A–D3 captured (`evidence/screenshots/`): offline render, Google header analyser, annotated mailto targets, and own VirusTotal lookups. The pixel domain is now 10/92 (was 9/91 in October); the sender domains are 0/92.
+
 ## v2.2 — 3 Dec 2026: modern benign baseline
 - Ran `benign_baseline.py` on the author's Gmail inbox (2,285 messages; aggregate counts only, in `research/baseline_modern_inbox.json`).
 - All 5 Sigma rules: 0 hits. YARA `EML_StyleBlock_HashBusting_Junk` hit 17 legitimate emails (long `@import` font lists); fixed by also excluding `;` and `:`. Now 0 legitimate hits, and phishing hits go from 244 to 235.

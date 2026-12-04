@@ -1,12 +1,12 @@
 indicator,type,role,confidence,note
 no-reply@access-accsecurity.com,email,From address,high,
-access-accsecurity.com,domain,From domain,medium,VT 0/91 (2026-10-05); validate before blocking
+access-accsecurity.com,domain,From domain,medium,VT 0/92 (2026-12-04); validate before blocking
 bounce@thcultarfdes.co.uk,email,Envelope sender (Return-Path),high,
-thcultarfdes.co.uk,domain,Envelope sender domain,medium,VT 0/91 (2026-10-05); validate before blocking
+thcultarfdes.co.uk,domain,Envelope sender domain,medium,VT 0/92 (2026-12-04); validate before blocking
 89.144.44.2,ipv4,Sending host (only external Received hop),medium,observed 2023-09-08; may be reassigned
 sotrecognizd@gmail.com,email,Reply-To and all mailto targets,high,hunt outbound mail to this address
 http://thebandalisty.com/track/o43062rdzGz18708448Gdrw1821750fYo33632dSjh176,url,Hidden 1x1 tracking pixel,high,
-thebandalisty.com,domain,Tracking pixel host,high,VT 9/91 (7 phishing / 2 malicious)
+thebandalisty.com,domain,Tracking pixel host,high,VT 10/92 (2026-12-04: 8 phishing / 2 malicious)
 103.225.77.255,ipv4,Fabricated sign-in IP named in body,low,"prop, not attacker infra; India not Russia; do not block"
 032672b4-77ca-42f8-a036-9711e91bd1f3@DB8EUR06FT032.eop-eur06.prod.protection.outlook.com,message-id,Mail-flow search,high,
 e161fdcf-9708-4e51-66e5-08dbb02f07be,network-message-id,Mail-flow search,high,

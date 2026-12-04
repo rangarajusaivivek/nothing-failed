@@ -32,6 +32,7 @@ tools/triage_eml.py    explainable single-email triage (stdlib only, offline, de
 tools/corpus_scan.py   batch feature extraction over a folder of .eml files
 tools/sigma_eval.py    offline Sigma evaluator used by tests and the corpus study
 tools/yara_scan.py     batch YARA scanning
+tools/evaluate_rules.py   rebuilds every rule-result CSV in research/ from the current rules
 tools/benign_baseline.py  false-positive check on your own mailbox (.mbox / .eml), aggregate-only output
 tests/                 42 rule checks incl. regression cases; runs in CI (.github/workflows)
 evidence/              header dump, decoded body (.txt), triage output, test results
@@ -51,6 +52,7 @@ git clone --depth 1 --filter=blob:none --sparse https://github.com/rf-peixoto/ph
 cd pp && git sparse-checkout set email && git checkout 78be141545ed9e56eefb857808ac78e83eb81b81 2>/dev/null; cd ..
 python3 -I tools/corpus_scan.py pp/email phish_features.csv
 python3 -I tools/yara_scan.py detections/yara/phishing_kit_hash_busting.yar pp/email
+python3 -I tools/evaluate_rules.py pp/email <ham_dir> phish_features.csv ham_features.csv   # rebuilds research/*.csv
 ```
 
 ### Measure false positives on your own mail (aggregate only)
@@ -61,12 +63,16 @@ python3 -I tools/yara_scan.py detections/yara/phishing_kit_hash_busting.yar pp/e
 
 Spam and Trash labels are skipped by default.
 
-Nothing in this project fetches, renders or executes email content.
+The tools never fetch, render or execute email content. The two rendered screenshots were made offline with JavaScript off and every network request blocked.
 
 ## Safety
 
 - The samples come from a public honeypot collection. Recipients are anonymised, and no real victim is involved.
 - `REPORT.md`, `research/RESULTS.md` and the triage output are **defanged**. `sample/`, `evidence/headers.txt`, `evidence/body.html.txt`, `iocs.csv`, the `research/*.csv` files and `detections/` contain **raw** indicators on purpose. Don't open the sample in a mail client.
+
+## License
+
+MIT for the code, rules and write-ups (see [LICENSE](LICENSE)). The sample and corpus-derived data remain under their sources' terms.
 
 ## Credits
 

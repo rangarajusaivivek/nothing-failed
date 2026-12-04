@@ -6,7 +6,7 @@
    Limitation: YARA sees the raw message, so bodies sent as base64 or
    quoted-printable are not decoded and will be missed by the body rules.
 
-   Author: Sai Vivek Rangaraju   Date: 2026-12-03   License: DRL 1.1
+   Author: Sai Vivek Rangaraju   Date: 2026-12-03   License: MIT (see LICENSE)
 */
 
 rule EML_StyleBlock_HashBusting_Junk

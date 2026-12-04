@@ -10,7 +10,7 @@
 | **SHA-256** | `4fbf4c3d80aba156c59004c12c83ff53dd64c9cf7b7a6029e98fe1da0760783a` (re-computed after download; matches the published hash) |
 | **Prior analysis** | https://github.com/abdellahbayar/phishing-email-investigation (Investigation.md, 5 Oct 2026). My findings come from the raw `.eml`. Where they overlap, they agree with that analysis. Where this report goes further (the malformed From header, the `<style>`-hidden word salad, the Content-Length/pixel-token link, tested detections), it says so. |
 
-> **Safety note.** Every attacker-controlled indicator is defanged (`hxxp`, `[.]`, `[at]`). The GitHub links are left live because they point to public research collections. The exception is `detections/`: Splunk and Sigma content uses raw values because detections need exact strings. No link in the sample was visited, and nothing was rendered or executed. The `.eml` was read as text only.
+> **Safety note.** Every attacker-controlled indicator is defanged (`hxxp`, `[.]`, `[at]`). The GitHub links are left live because they point to public research collections. The exception is `detections/`: Splunk and Sigma content uses raw values because detections need exact strings. No link in the sample was visited and nothing was executed. Analysis used the raw text; screenshots A and C come from an offline render with JavaScript off and all network requests blocked.
 
 **Reproduce every machine-checkable finding below:** `python3 -I tools/triage_eml.py sample/sample-10.eml` (output saved in `evidence/triage_output.txt`).
 
@@ -35,7 +35,7 @@ The sample is a widely reported campaign template: the same wording and claimed 
 | `sigma-cli` 4.1 + `pysigma-backend-splunk` | Linting the Sigma rules and converting them to SPL |
 | `tests/test_detections.py`, `tools/sigma_eval.py` | 42 rule checks against the real sample, benign look-alikes and regression cases |
 | `tools/corpus_scan.py`, `tools/yara_scan.py`, `yara-python` | Corpus study: 12,864 Phishing Pot messages and 4,150 SpamAssassin ham ([research/RESULTS.md](research/RESULTS.md)) |
-| VirusTotal domain reports (captured 5 Oct 2026, from the prior investigation) | Reputation of the three domains |
+| VirusTotal domain reports (own lookups, 4 Dec 2026; earlier capture of 5 Oct 2026 from the prior investigation for comparison) | Reputation of the three domains |
 | AbuseIPDB and CleanTalk public pages (checked 3 Dec 2026) | Reputation and geolocation of the claimed sign-in IP |
 | Microsoft Q&A and George Mason University phishing-alert pages | Showing the template has circulated since 2022 |
 | MITRE ATT&CK | Technique mapping |
@@ -139,15 +139,15 @@ It is a hidden 1×1 image served over plain HTTP with a per-message token. Loadi
 
 ### Step 7 — Reputation
 
-**Domains** (VirusTotal, captured 5 Oct 2026 in the prior investigation):
+**Domains** (VirusTotal domain lookups by the analyst, 4 Dec 2026, screenshots D–D3. A lookup reads VirusTotal's records and does not contact the domain):
 
 | Domain | Role | VT |
 |---|---|---|
-| `access-accsecurity[.]com` | From domain | 0/91 |
-| `thcultarfdes[.]co[.]uk` | Envelope sender | 0/91 |
-| `thebandalisty[.]com` | Tracking-pixel host | **9/91** (7 Phishing, 2 Malicious) |
+| `access-accsecurity[.]com` | From domain | 0/92 |
+| `thcultarfdes[.]co[.]uk` | Envelope sender | 0/92 |
+| `thebandalisty[.]com` | Tracking-pixel host | **10/92** (8 Phishing, 2 Malicious; ESET Suspicious, not counted). It was 9/91 on 5 Oct 2026 in the prior investigation |
 
-Caveats: 0/91 does not mean safe, and 2026 scores say nothing about reputation in September 2023. No public urlscan.io result for the pixel domain was found on 3 Dec 2026.
+Caveats: 0/92 does not mean safe, and 2026 scores say nothing about reputation in September 2023. No public urlscan.io result for the pixel domain was found on 3 Dec 2026.
 
 **Claimed sign-in IP `103.225.77[.]255`** (AbuseIPDB and CleanTalk, checked by the analyst 3 Dec 2026):
 
@@ -180,15 +180,20 @@ No screenshots were fabricated. For header forensics the raw text is the primary
 | E3 | Full header dump in order | `evidence/headers.txt` |
 | E4 | Triage script output (defanged) and JSON | `evidence/triage_output.txt`, `evidence/findings.json` |
 | E5 | Detection test results | `evidence/detection_tests.txt` |
-| E6 | VirusTotal report, `thebandalisty[.]com` (9/91) | Prior investigation: `evidence/archive/03-virustotal-thebandalisty.png` in abdellahbayar/phishing-email-investigation (5 Oct 2026) |
+| E6 | Screenshots A–D3 (below) | `evidence/screenshots/`, captions in `evidence/screenshots/README.md` |
 | E7 | AbuseIPDB, `103.225.77[.]255` | `abuseipdb.com/check/103.225.77.255` (checked 3 Dec 2026) |
 
-Screenshots still to capture before publishing:
+Screenshots (`evidence/screenshots/`, all captured 4 Dec 2026):
 
-- **A — rendered email** in a sandboxed viewer with remote images blocked, so the pixel does not fire.
-- **B — header analyser view** (Google Admin Toolbox Messageheader or MXToolbox): single external hop and `spf=none; dkim=none; dmarc=permerror`.
-- **C — hover on "Report The User"** showing the `mailto:` target.
-- **D — your own VirusTotal / urlscan lookup** of `thebandalisty[.]com` (look up the domain; do not visit it), dated, to replace reliance on E6.
+| | Screenshot | What it shows |
+|---|---|---|
+| A | `A-rendered-email.png` | The email as a recipient sees it. Rendered offline in headless Chrome with JavaScript off and every network request aborted; the only request attempted was the tracking pixel, and it was blocked. |
+| B | `B-header-analyser.png` | Google Admin Toolbox Messageheader independently reports SPF `none`, DKIM `none`, DMARC `permerror`. Its hop table parses only one of the four Received hops; the full chain is in Step 2. |
+| C | `C-mailto-targets.png` | All three clickable elements outlined and numbered, with each real `mailto:` target read from the `href` attribute (no link opened). |
+| D | `D-virustotal-thebandalisty.png` | Own VirusTotal lookup of the pixel domain: 10/92. |
+| D2, D3 | `D2-virustotal-access-accsecurity.png`, `D3-virustotal-thcultarfdes.png` | Own lookups of the two sender domains: 0/92 each. |
+
+For B, the headers were pasted without several Microsoft-internal diagnostic headers (`X-Microsoft-Antispam-Message-Info` and similar encoded blobs); nothing the analyser reports depends on them.
 
 ## 5. Detections
 
@@ -238,7 +243,7 @@ Design notes:
 2. **No link, no attachment: the reply is the payload.** All three anchors, including "unsubscribe", open a draft to the attacker.
 3. **The sign-in never happened.** The "Russia/Moscow" IP is Indian, its abuse history is this scam, and the timestamp is 7 seconds before the message's own Date header. The heading also has the "sign.in" typo.
 4. **It reached the inbox anyway.** SCL 5 / BCL 6 were overridden by an allow-list hit (`wl:1`, `OFR:TrustedSenderList`), so content filtering alone did not stop it.
-5. **Only the pixel domain is flagged** (VT 9/91; both sender domains 0/91). The proxy/DNS hunt on that domain finds the recipients who opened it.
+5. **Only the pixel domain is flagged** (VT 10/92 on 4 Dec 2026; both sender domains 0/92). The proxy/DNS hunt on that domain finds the recipients who opened it.
 6. **The sending kit leaves fingerprints:** 1,008 junk tokens inside a CSS-free `<style>` block, and per-message numbers repeated in the Content-Length headers and the pixel token. Both can be used in content rules.
 
 ### Recommendations
@@ -259,13 +264,13 @@ Design notes:
 | Indicator | Type | Role |
 |---|---|---|
 | `no-reply[at]access-accsecurity[.]com` | email | From address |
-| `access-accsecurity[.]com` | domain | From domain (VT 0/91, validate before blocking) |
+| `access-accsecurity[.]com` | domain | From domain (VT 0/92, validate before blocking) |
 | `bounce[at]thcultarfdes[.]co[.]uk` | email | Envelope sender |
-| `thcultarfdes[.]co[.]uk` | domain | Envelope domain (VT 0/91, validate before blocking) |
+| `thcultarfdes[.]co[.]uk` | domain | Envelope domain (VT 0/92, validate before blocking) |
 | `89.144.44[.]2` | ipv4 | Sending host (only external hop) |
 | `sotrecognizd[at]gmail[.]com` | email | Reply-To and all three mailto targets |
 | `hxxp://thebandalisty[.]com/track/o43062rdzGz18708448Gdrw1821750fYo33632dSjh176` | url | Hidden tracking pixel |
-| `thebandalisty[.]com` | domain | Pixel host (VT 9/91) |
+| `thebandalisty[.]com` | domain | Pixel host (VT 10/92) |
 | `103.225.77[.]255` | ipv4 | Fabricated "sign-in" IP named in the body (prop, not attacker infrastructure; do not block on it) |
 | `032672b4-77ca-42f8-a036-9711e91bd1f3@DB8EUR06FT032.eop-eur06.prod.protection.outlook.com` | message-id | Mail-flow search |
 | `e161fdcf-9708-4e51-66e5-08dbb02f07be` | network-message-id | Mail-flow search |
@@ -278,7 +283,7 @@ Design notes:
 - **"No link, no attachment" does not mean "no attack".** Here the reply is the payload, so detection has to cover the reply path (Reply-To mismatch, outbound mail to the attacker) and the open path (pixel domain in proxy logs).
 - **Look at where hidden content lives.** The 1,008 junk tokens are invisible because they sit inside a `<style>` element. That detail gives a precise, cheap detection, not just a "word salad" observation.
 - **Reread your own inferences against the evidence.** My first draft called the duplicate Content-Length headers honeypot artefacts. The same numbers in the pixel token show the sending kit wrote them. Making the analysis reproducible with a script, and testing the rules against a benign case, is what caught that.
-- **Reputation is time-sensitive and partial.** 0/91 means "not flagged by these vendors at this time", and an abuse score of 0% can sit on top of 41 accurate reports.
+- **Reputation is time-sensitive and partial.** 0/92 means "not flagged by these vendors at this time" (the pixel domain itself went from 9/91 to 10/92 between October and December), and an abuse score of 0% can sit on top of 41 accurate reports.
 - **Verify provenance first.** A ten-second hash check proves the file analysed is the file everyone else analysed. It also matters in practice: the collection later reused the filename `sample-10.eml` for a different email.
 - **One sample gives you hypotheses; a corpus tests them.** Running the same engine over 12,864 emails confirmed the main lesson (only 5.3% of phish fail DMARC), placed this email in a 189-message campaign, overturned one of my inferences (the permerror cause), and exposed two bugs in my own rules. Details are in [research/RESULTS.md](research/RESULTS.md).
 

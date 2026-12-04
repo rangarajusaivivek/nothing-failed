@@ -1,8 +1,12 @@
-rule,phish,phish_pct,family,linkless,ham_fp
-BASE_dmarc_fail,680,5.3,2/196,66/845,0/4150
-BASE_any_auth_fail,4558,35.4,4/196,127/845,0/4150
-brand_display_name_webmail_reply_to,160,1.2,153/196,155/845,0/4150
-from_header_ambiguity,980,7.6,180/196,180/845,0/4150
-ms_unusual_signin_reply_diversion,189,1.5,189/196,189/845,0/4150
-onmicrosoft_tenant_brand_display,2611,20.3,0/196,4/845,0/4150
-reply_to_webmail_without_dmarc_pass,381,3.0,153/196,281/845,0/4150
+rule,type,phish_hits,phish_pct,template_campaign,linkless,benign_hits
+BASE_dmarc_fail,baseline,680,5.29,2/189,66/845,n/a (no auth headers)
+BASE_any_auth_fail,baseline,4558,35.43,4/189,127/845,n/a (no auth headers)
+brand_display_name_webmail_reply_to,sigma,160,1.24,153/189,155/845,0/4150
+from_header_ambiguity,sigma,980,7.62,180/189,180/845,0/4150
+ms_unusual_signin_reply_diversion,sigma,189,1.47,189/189,189/845,0/4150
+onmicrosoft_tenant_brand_display,sigma,26,0.2,0/189,0/845,0/4150
+reply_to_webmail_without_dmarc_pass,sigma,381,2.96,153/189,281/845,0/4150
+EML_StyleBlock_HashBusting_Junk,yara,235,1.83,189/189,190/845,0/4150
+EML_Kit_ContentLength_Header_With_Track_Pixel,yara,384,2.99,188/189,188/845,0/4150
+EML_Kit_From_Comma_Underscore,yara,521,4.05,180/189,180/845,0/4150
+EML_MailtoOnly_Brand_Alert,yara,189,1.47,189/189,189/845,0/4150
