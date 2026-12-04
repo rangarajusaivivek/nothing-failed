@@ -1,0 +1,55 @@
+title: Microsoft "Unusual Sign-In" Lure With Unauthenticated Sender and Webmail Reply-To
+id: d2f370ba-1dbd-42a8-8bfa-af94d3e34b33
+status: test
+modified: 2026-12-03
+description: |
+  Detects the "Microsoft account unusual sign-in activity" reply-harvesting
+  template (Phishing Pot sample-10.eml, Sep 2023). The display name claims
+  Microsoft, the subject imitates a sign-in alert, the message has no passing
+  DMARC, and replies go to a free-webmail address. The sample has no web link
+  and no attachment - every anchor is a mailto: to the attacker - so URL and
+  attachment detonation see nothing.
+  v2 (corpus-tuned): v1 required a free-webmail Reply-To and caught 153/190
+  template siblings in Phishing Pot; 36 siblings divert replies to lookalike
+  domains instead. v2 requires any Reply-To plus no DMARC pass. Measured: see
+  research/RESULTS.md.
+references:
+  - https://github.com/rf-peixoto/phishing_pot/blob/097878eab3043ced70fde2ce0fb3b660fb58717e/email/sample-10.eml
+  - https://attack.mitre.org/techniques/T1598/
+author: Sai Vivek Rangaraju
+date: 2026-12-03
+tags:
+  - attack.initial-access
+  - attack.reconnaissance
+  - attack.defense-evasion
+  - attack.t1566
+  - attack.t1598
+  - attack.t1656
+logsource:
+  category: email
+  product: email_gateway
+  definition: 'Requires raw From, Subject, Reply-To and Authentication-Results headers. Map field names to your gateway schema.'
+detection:
+  selection_brand:
+    From|contains: 'Microsoft'
+  selection_subject:
+    Subject|contains:
+      - 'unusual sign'
+      - 'sign-in activity'
+      - 'signin activity'
+      - 'sign.in activity'
+  selection_reply_present:
+    Reply-To|contains: '@'
+  selection_no_auth:
+    Authentication-Results|contains:
+      - 'dmarc=none'
+      - 'dmarc=fail'
+      - 'dmarc=permerror'
+      - 'dmarc=temperror'
+  filter_main_dmarc_pass:
+    Authentication-Results|contains: 'dmarc=pass'
+  condition: all of selection_* and not filter_main_dmarc_pass
+falsepositives:
+  - Internal phishing simulations that reuse this template (tag and exclude them)
+  - Genuine Microsoft alerts never match - they pass DMARC for microsoft.com and carry no webmail Reply-To
+level: high

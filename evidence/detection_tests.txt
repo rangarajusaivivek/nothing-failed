@@ -1,0 +1,12 @@
+[ok] real sample-10.eml
+[ok] genuine Microsoft alert (authenticates, no Reply-To)
+[ok] REGRESSION sibling with lookalike-domain Reply-To (v1 missed 36 of these)
+[ok] advance-fee reply lure, no brand
+[ok] personal webmail sender replying to the same webmail (benign)
+[ok] mailing list with Reply-To to the list (benign)
+[ok] trailing-dot / multi-address From
+[ok] tenant domain with brand display name
+[ok] REGRESSION tenant domain, no brand ('Microsoft' only inside the address)
+[ok] YARA: all 4 rules fire on sample-10.eml
+
+42/42 checks passed

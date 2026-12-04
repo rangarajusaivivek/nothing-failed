@@ -1,0 +1,53 @@
+title: Brand Display Name With Unauthenticated Sender and Free-Webmail Reply-To
+id: 8d0bd452-a497-472d-8064-2af04a9d1aed
+related:
+  - id: d2f370ba-1dbd-42a8-8bfa-af94d3e34b33
+    type: derived
+status: experimental
+description: |
+  Generalises the sample-10 pattern beyond one template: a message whose From
+  header names a major brand, that does not pass DMARC, and that diverts replies
+  to a free-webmail mailbox. Large brands do not send account or security mail
+  with a Gmail/Outlook.com Reply-To, so the combination is rare in legitimate
+  traffic. Lower confidence than the template rule; use for triage queues.
+references:
+  - https://github.com/rf-peixoto/phishing_pot/blob/097878eab3043ced70fde2ce0fb3b660fb58717e/email/sample-10.eml
+author: Sai Vivek Rangaraju
+date: 2026-12-03
+tags:
+  - attack.reconnaissance
+  - attack.defense-evasion
+  - attack.t1598
+  - attack.t1656
+logsource:
+  category: email
+  product: email_gateway
+  definition: 'Requires raw From, Reply-To and Authentication-Results headers. Map field names to your gateway schema.'
+detection:
+  selection_brand:
+    From|contains:
+      - 'Microsoft'
+      - 'Office 365'
+      - 'Outlook'
+      - 'PayPal'
+      - 'Apple'
+      - 'Amazon'
+      - 'DocuSign'
+      - 'Netflix'
+  selection_reply_webmail:
+    Reply-To|contains:
+      - '@gmail.com'
+      - '@outlook.com'
+      - '@hotmail.com'
+      - '@yahoo.com'
+      - '@proton.me'
+      - '@protonmail.com'
+      - '@aol.com'
+      - '@gmx.com'
+  filter_main_dmarc_pass:
+    Authentication-Results|contains: 'dmarc=pass'
+  condition: all of selection_* and not filter_main_dmarc_pass
+falsepositives:
+  - Small resellers or consultants whose display name includes a brand ("Contoso Microsoft Partner") and who use a webmail Reply-To
+  - Phishing simulations
+level: medium

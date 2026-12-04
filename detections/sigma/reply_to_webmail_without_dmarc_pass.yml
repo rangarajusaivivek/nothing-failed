@@ -1,0 +1,60 @@
+title: Reply-To Diverted To Free Webmail Without DMARC Pass
+id: b78ddefa-e5c8-46fe-a9bd-8358e864dd1b
+status: experimental
+description: |
+  Brand-agnostic reply-path detection. The message does not pass DMARC and asks
+  for replies at a free-webmail mailbox. This is the delivery path for link-less
+  phishing (reply harvesting, advance-fee, BEC openers) that URL and attachment
+  detonation cannot see. Corpus measurement (research/RESULTS.md): the
+  webmail-Reply-To component appears in 504/12,864 Phishing Pot messages and
+  0/4,150 SpamAssassin ham. The DMARC clause could not be tested on that ham set
+  (no Authentication-Results headers), so tune on your own traffic first.
+references:
+  - https://github.com/rf-peixoto/phishing_pot
+author: Sai Vivek Rangaraju
+date: 2026-12-03
+tags:
+  - attack.reconnaissance
+  - attack.initial-access
+  - attack.t1598
+  - attack.t1566
+logsource:
+  category: email
+  product: email_gateway
+  definition: 'Requires raw From, Reply-To and Authentication-Results headers. Map field names to your gateway schema.'
+detection:
+  selection_reply_webmail:
+    Reply-To|contains:
+      - '@gmail.com'
+      - '@googlemail.com'
+      - '@outlook.com'
+      - '@hotmail.com'
+      - '@live.com'
+      - '@yahoo.com'
+      - '@aol.com'
+      - '@gmx.com'
+      - '@proton.me'
+      - '@protonmail.com'
+      - '@icloud.com'
+      - '@yandex.com'
+  filter_main_dmarc_pass:
+    Authentication-Results|contains: 'dmarc=pass'
+  filter_main_same_webmail:
+    From|contains:
+      - '@gmail.com'
+      - '@googlemail.com'
+      - '@outlook.com'
+      - '@hotmail.com'
+      - '@live.com'
+      - '@yahoo.com'
+      - '@aol.com'
+      - '@gmx.com'
+      - '@proton.me'
+      - '@protonmail.com'
+      - '@icloud.com'
+      - '@yandex.com'
+  condition: all of selection_* and not 1 of filter_*
+falsepositives:
+  - Small businesses that send from their own domain without DMARC and take replies at a personal webmail address
+  - Forwarding services that rewrite authentication results
+level: medium

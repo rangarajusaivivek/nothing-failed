@@ -1,0 +1,115 @@
+{
+  "messages": 2285,
+  "parse_errors": 0,
+  "note": "Aggregate counts only, from the analyst's own Gmail inbox export (Google Takeout, 3 Dec 2026; Spam/Trash excluded). No addresses, subjects or content. Produced by tools/benign_baseline.py after the v2.2 YARA fix.",
+  "authentication": {
+    "spf": {
+      "absent": {
+        "count": 38,
+        "pct": 1.66
+      },
+      "fail": {
+        "count": 3,
+        "pct": 0.13
+      },
+      "none": {
+        "count": 11,
+        "pct": 0.48
+      },
+      "pass": {
+        "count": 2232,
+        "pct": 97.68
+      },
+      "permerror": {
+        "count": 1,
+        "pct": 0.04
+      }
+    },
+    "dkim": {
+      "absent": {
+        "count": 42,
+        "pct": 1.84
+      },
+      "fail": {
+        "count": 1,
+        "pct": 0.04
+      },
+      "pass": {
+        "count": 2241,
+        "pct": 98.07
+      },
+      "permerror": {
+        "count": 1,
+        "pct": 0.04
+      }
+    },
+    "dmarc": {
+      "absent": {
+        "count": 46,
+        "pct": 2.01
+      },
+      "pass": {
+        "count": 2239,
+        "pct": 97.99
+      }
+    }
+  },
+  "signals": {
+    "brand_offdomain": {
+      "count": 59,
+      "pct": 2.58
+    },
+    "cl_in_pixel": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "from_malformed": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "linkless": {
+      "count": 112,
+      "pct": 4.9
+    },
+    "onmicrosoft_sender": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "phone_cta": {
+      "count": 11,
+      "pct": 0.48
+    },
+    "reply_diverted": {
+      "count": 67,
+      "pct": 2.93
+    },
+    "reply_webmail": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "sign_in_typo": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "style_junk": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "tracking_pixel": {
+      "count": 1557,
+      "pct": 68.14
+    }
+  },
+  "rule_hits_false_positive_candidates": {},
+  "rules_evaluated": [
+    "brand_display_name_webmail_reply_to",
+    "from_header_ambiguity",
+    "ms_unusual_signin_reply_diversion",
+    "onmicrosoft_tenant_brand_display",
+    "reply_to_webmail_without_dmarc_pass",
+    "EML_StyleBlock_HashBusting_Junk",
+    "EML_Kit_ContentLength_Header_With_Track_Pixel",
+    "EML_Kit_From_Comma_Underscore",
+    "EML_MailtoOnly_Brand_Alert"
+  ]
+}

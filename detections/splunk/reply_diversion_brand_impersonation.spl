@@ -1,0 +1,32 @@
+```
+Brand impersonation + no passing DMARC + Reply-To diverted to another domain.
+Built from Phishing Pot sample-10.eml (Microsoft "unusual sign-in" reply-harvesting lure).
+
+Field assumptions - map to your sourcetype before use:
+  from_header   raw From header INCLUDING display name ("Microsoft account team <x@y>")
+                (many gateways split this into sender_display + sender; concatenate them)
+  reply_to      raw Reply-To header (not every gateway logs it - check first;
+                Microsoft 365 message trace, for example, does not carry Reply-To)
+  auth_results  raw Authentication-Results header, or separate spf/dkim/dmarc fields
+  src_ip        connecting IP of the external hop
+Why the details matter:
+  - match the DISPLAY NAME, not the address: the sample's address has no "microsoft" in it
+  - test DMARC for anything other than pass: this sample is spf=none dkim=none dmarc=permerror,
+    so a search that only looks for "fail" misses it
+  - extract domains with rex, not split(): split on "@" leaves a trailing ">" on the domain
+```
+index=email sourcetype="email:gateway"
+    from_header="*Microsoft*" reply_to=*
+| rex field=from_header "@(?<from_domain>[A-Za-z0-9.-]+)>?\s*$"
+| rex field=reply_to   "@(?<reply_domain>[A-Za-z0-9.-]+)>?\s*$"
+| rex field=auth_results "dmarc=(?<dmarc>\w+)"
+| eval from_domain=lower(from_domain), reply_domain=lower(reply_domain), dmarc=coalesce(lower(dmarc),"absent")
+| eval reply_is_webmail=if(match(reply_domain,"^(gmail|googlemail|outlook|hotmail|live|yahoo|aol|gmx|proton|protonmail|icloud|yandex)\.(com|me)$"),1,0)
+| where dmarc!="pass"
+    AND reply_domain!=from_domain
+    AND NOT match(reply_domain, "(^|\.)microsoft\.com$")
+| stats count min(_time) AS first_seen max(_time) AS last_seen
+        values(src_ip) AS sending_ips values(subject) AS subjects dc(recipient) AS recipients
+        BY from_header reply_to dmarc reply_is_webmail
+| convert ctime(first_seen) ctime(last_seen)
+| sort - reply_is_webmail - recipients

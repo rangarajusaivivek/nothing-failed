@@ -1,0 +1,24 @@
+name: detections
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install pyyaml yara-python sigma-cli pysigma-backend-splunk
+      - name: Verify sample integrity
+        run: echo "4fbf4c3d80aba156c59004c12c83ff53dd64c9cf7b7a6029e98fe1da0760783a  sample/sample-10.eml" | sha256sum -c -
+      - name: Lint Sigma rules
+        run: sigma check -x d3_fendtag -x namespace_tag detections/sigma
+      - name: Convert Sigma to Splunk
+        run: sigma convert -t splunk --without-pipeline detections/sigma
+      - name: Rule tests (Sigma + YARA)
+        run: python3 -I tests/test_detections.py
+      - name: Triage script smoke test
+        run: python3 -I tools/triage_eml.py sample/sample-10.eml

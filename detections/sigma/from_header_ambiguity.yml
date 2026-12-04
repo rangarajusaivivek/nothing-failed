@@ -1,0 +1,35 @@
+title: Ambiguous From Header (Unquoted Comma, Multiple Addresses, Trailing-Dot Domain)
+id: 8c2659f2-3b5f-4f01-81d4-684e9fe9c522
+status: experimental
+description: |
+  Detects From headers built so that different parsers can disagree about who
+  the sender is: an unquoted comma before the angle-bracket address (the
+  'Microsoft account team ,_<...>' kit), two angle-bracket addresses, or a
+  domain with a trailing dot. Ambiguity of this kind is the root of several
+  sender-authentication bypasses described by Chen, Paxson and Jiang
+  ("Composition Kills", USENIX Security 2020). Corpus measurement
+  (research/RESULTS.md): 980/12,864 Phishing Pot messages, 0/4,150 SpamAssassin
+  ham.
+references:
+  - https://www.usenix.org/conference/usenixsecurity20/presentation/chen-jianjun
+  - https://github.com/rf-peixoto/phishing_pot
+author: Sai Vivek Rangaraju
+date: 2026-12-03
+tags:
+  - attack.defense-evasion
+  - attack.t1656
+logsource:
+  category: email
+  product: email_gateway
+  definition: 'Requires the raw, undecoded From header. Gateways that log only a parsed sender address cannot use this rule.'
+detection:
+  selection_unquoted_comma:
+    From|re: '^[^"<]*,\s*_?\s*<[^>]*@'
+  selection_multi_address:
+    From|re: '@[^>]*>\s*,\s*[^,]*<[^>]*@'
+  selection_trailing_dot:
+    From|re: '@[^>\s]+\.>'
+  condition: 1 of selection_*
+falsepositives:
+  - Badly configured legacy mailers that put an unquoted "Last, First" name before the address
+level: medium

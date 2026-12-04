@@ -1,0 +1,34 @@
+title: External Mail From Default Microsoft 365 Tenant Domain Using a Brand Display Name
+id: 245a16a9-58e3-4fd6-95f2-39b0bf0755b6
+status: experimental
+description: |
+  Hunting rule. Phish sent from free or trial Microsoft 365 tenants
+  (<tenant>.onmicrosoft.com) were 40% of all 2026 messages in Phishing Pot, up
+  from under 4% in 2022-2025. Such mail authenticates normally, so fail-based
+  rules miss it. Legitimate organisations rarely send external mail from their
+  default tenant domain while using a well-known brand as the display name.
+references:
+  - https://github.com/rf-peixoto/phishing_pot
+author: Sai Vivek Rangaraju
+date: 2026-12-03
+tags:
+  - attack.resource-development
+  - attack.t1585.002
+  - attack.t1656
+logsource:
+  category: email
+  product: email_gateway
+detection:
+  selection_tenant:
+    From|re: '@[A-Za-z0-9-]+\.onmicrosoft\.com>?\s*$'
+  selection_brand_in_display_name:
+    # brand must appear BEFORE the '<': a plain 'contains Microsoft' also matches the
+    # address itself (x@tenant.onMICROSOFT.com) and fires on every tenant message
+    From|re: '(?i)^[^<]*(microsoft|outlook|office ?365|paypal|apple|amazon|netflix|docusign|facebook|ledger|coinbase|norton|mcafee|geek ?squad)[^<]*<'
+  filter_optional_internal:
+    Directionality: 'Incoming-Internal'
+  condition: all of selection_* and not 1 of filter_*
+falsepositives:
+  - Partners or resellers still sending from their default tenant domain
+  - Your own tenant (the internal filter is optional; adapt it to your schema)
+level: low

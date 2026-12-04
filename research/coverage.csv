@@ -1,0 +1,5 @@
+approach,all_phish,linkless,template_family
+DMARC = fail only,680,66,2
+Any SPF/DKIM/DMARC failure,4558,127,4
+New header rules (5 Sigma),1210,319,189
+Auth failure OR new rules,5352,406,189

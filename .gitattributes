@@ -1,0 +1,3 @@
+# keep the evidence byte-for-byte (CRLF line endings are part of the SHA-256)
+*.eml binary
+evidence/*.txt -text

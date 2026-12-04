@@ -1,0 +1,19 @@
+```
+IOC triage hunts for sample-10.eml. Raw (non-defanged) values on purpose: searches need exact strings.
+Indicators are from Sep 2023; expect few or no hits today - the behavioural search
+(reply_diversion_brand_impersonation.spl) is the one that catches new copies of the template.
+```
+
+``` 1. Mail: anything from the sender infrastructure or replying to the attacker mailbox ```
+index=email (from_header="*@access-accsecurity.com*" OR return_path="*@thcultarfdes.co.uk*"
+             OR reply_to="sotrecognizd@gmail.com" OR src_ip="89.144.44.2")
+| table _time recipient from_header reply_to return_path subject src_ip
+
+``` 2. Mail: users who REPLIED (or clicked a mailto:) - outbound mail to the attacker ```
+index=email direction=outbound recipient="sotrecognizd@gmail.com"
+| table _time sender recipient subject
+
+``` 3. Proxy/DNS: hosts that loaded the tracking pixel = the message was opened with images on ```
+index=proxy OR index=dns (url="*thebandalisty.com*" OR query="thebandalisty.com" OR dest_host="thebandalisty.com")
+| stats min(_time) AS first_seen count BY src_ip user
+| convert ctime(first_seen)

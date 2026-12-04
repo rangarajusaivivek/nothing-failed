@@ -1,0 +1,8 @@
+rule,phish,phish_pct,family,linkless,ham_fp
+BASE_dmarc_fail,680,5.3,2/196,66/845,0/4150
+BASE_any_auth_fail,4558,35.4,4/196,127/845,0/4150
+brand_display_name_webmail_reply_to,160,1.2,153/196,155/845,0/4150
+from_header_ambiguity,980,7.6,180/196,180/845,0/4150
+ms_unusual_signin_reply_diversion,189,1.5,189/196,189/845,0/4150
+onmicrosoft_tenant_brand_display,2611,20.3,0/196,4/845,0/4150
+reply_to_webmail_without_dmarc_pass,381,3.0,153/196,281/845,0/4150
